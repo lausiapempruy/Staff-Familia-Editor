@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Staff Familia Editor</title>
+    <link rel="stylesheet" href="./style.css">
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Staff Familia Editor</title>
+<link rel="stylesheet" href="style.css"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body>
+
+<!-- ========== TOAST ========== -->
+<div id="toastContainer"></div>
+
+<!-- ========== HELP FAB ========== -->
+<button id="helpFab" class="help-fab" title="Tutorial">?</button>
+
+<!-- ========== TUTORIAL MODAL ========== -->
+<div id="tutModal" class="overlay hidden">
+  <div class="modal tut-modal">
+    <div class="tut-head">
+      <div class="tut-icon">📋</div>
+      <h2>Selamat Datang di <span class="clr-accent">Staff Familia Editor</span></h2>
+      <p class="sub">Panduan cepat untuk pemula</p>
+    </div>
+    <div class="tut-steps" id="tutSteps">
+      <div class="tut-step active" data-s="1">
+        <div class="tut-num">1</div>
+        <div class="tut-txt">
+          <b>Setup Organisasi</b>
+          <p>Buka ⚙️ Settings → General. Isi nama, tagline, dan upload logo organisasi lo.</p>
+        </div>
+      </div>
+      <div class="tut-step" data-s="2">
+        <div class="tut-num">2</div>
+        <div class="tut-txt">
+          <b>Atur Roles</b>
+          <p>Settings → Roles: tambah, rename, ubah warna, atau hapus jabatan sesuka lo.</p>
+        </div>
+      </div>
+      <div class="tut-step" data-s="3">
+        <div class="tut-num">3</div>
+        <div class="tut-txt">
+          <b>Tambah Staff</b>
+          <p>Klik "+ Staff" di topbar. Isi nama, role, Discord, Roblox username, dan pilih atasan (parent).</p>
+        </div>
+      </div>
+      <div class="tut-step" data-s="4">
+        <div class="tut-num">4</div>
+        <div class="tut-txt">
+          <b>Lookup Roblox</b>
+          <p>Isi username Roblox lalu klik 🔍 — avatar + display name otomatis tampil setelah dicek.</p>
+        </div>
+      </div>
+      <div class="tut-step" data-s="5">
+        <div class="tut-num">5</div>
+        <div class="tut-txt">
+          <b>Kustomisasi Tampilan</b>
+          <p>Settings → Appearance: ganti warna, font, background, border style, dan animasi.</p>
+        </div>
+      </div>
+      <div class="tut-step" data-s="6">
+        <div class="tut-num">6</div>
+        <div class="tut-txt">
+          <b>Export Gambar</b>
+          <p>Klik 📸 Export → pilih 1080p atau 4K → Download. File PNG langsung tersimpan.</p>
+        </div>
+      </div>
+    </div>
+    <div class="tut-nav">
+      <button class="btn-ghost" id="tutSkip">Lewati</button>
+      <div class="tut-dots" id="tutDots"></div>
+      <button class="btn-accent" id="tutNext">Lanjut →</button>
+    </div>
+    <label class="tut-nsa"><input type="checkbox" id="tutNSA"/> Jangan tampilkan lagi</label>
+  </div>
+</div>
+
+<!-- ========== SETTINGS MODAL ========== -->
+<div id="settModal" class="overlay hidden">
+  <div class="modal sett-modal">
+    <div class="modal-head">
+      <h2>⚙️ Settings</h2>
+      <button class="close-btn" data-close="settModal">✕</button>
+    </div>
+    <div class="tabs">
+      <button class="tab active" data-tab="gen">General</button>
+      <button class="tab" data-tab="app">Appearance</button>
+      <button class="tab" data-tab="roles">Roles</button>
+      <button class="tab" data-tab="adv">Advanced</button>
+    </div>
+
+    <!-- GENERAL -->
+    <div class="tab-pane active" id="pane-gen">
+      <div class="fg">
+        <label>Nama Organisasi</label>
+        <input type="text" id="s-orgName" placeholder="contoh: SEA Production"/>
+      </div>
+      <div class="fg">
+        <label>Tagline / Subtitle</label>
+        <input type="text" id="s-tagline" placeholder="contoh: ORGANIZATIONAL STRUCTURE"/>
+      </div>
+      <div class="fg">
+        <label>Logo Organisasi</label>
+        <div class="upload-row">
+          <button class="btn-ghost sm" id="logoUpBtn">📁 Upload Logo</button>
+          <input type="file" id="logoFile" accept="image/*" style="display:none"/>
+          <img id="logoPrev" style="display:none;height:38px;border-radius:6px;"/>
+          <button class="btn-ghost sm danger" id="logoRemBtn" style="display:none" onclick="removeLogo()">✕ Hapus</button>
+        </div>
+      </div>
+      <div class="fg row-between">
+        <label>Tampilkan Watermark</label>
+        <label class="tog"><input type="checkbox" id="s-wm"/><span class="tslider"></span></label>
+      </div>
+      <div class="fg">
+        <label>Teks Watermark</label>
+        <input type="text" id="s-wmTxt" placeholder="Created by Staff Familia Editor"/>
+      </div>
+    </div>
+
+    <!-- APPEARANCE -->
+    <div class="tab-pane" id="pane-app">
+      <div class="fg-row">
+        <div class="fg">
+          <label>Warna Aksen</label>
+          <input type="color" id="s-accent" value="#00d4ff"/>
+        </div>
+        <div class="fg">
+          <label>Warna Card</label>
+          <input type="color" id="s-cardBg" value="#151e30"/>
+        </div>
+        <div class="fg">
+          <label>Warna Teks</label>
+          <input type="color" id="s-txt" value="#e8eaf0"/>
+        </div>
+        <div class="fg">
+          <label>Warna Konektor</label>
+          <input type="color" id="s-line" value="#00d4ff"/>
+        </div>
+      </div>
+      <div class="fg">
+        <label>Background Kanvas</label>
+        <div class="bg-opts" id="bgOpts">
+          <button class="bg-opt active" data-bg="mesh">🌌 Dark Mesh</button>
+          <button class="bg-opt" data-bg="navy">🔵 Navy</button>
+          <button class="bg-opt" data-bg="midnight">⬛ Midnight</button>
+          <button class="bg-opt" data-bg="forest">🌲 Forest</button>
+          <button class="bg-opt" data-bg="color">🎨 Custom</button>
+          <button class="bg-opt" data-bg="image">🖼️ Gambar</button>
+        </div>
+        <input type="color" id="s-bgColor" value="#0a0f1e" style="display:none;margin-top:8px"/>
+        <div id="bgImgUpload" style="display:none;margin-top:8px">
+          <button class="btn-ghost sm" id="bgImgBtn">📁 Upload BG</button>
+          <input type="file" id="bgImgFile" accept="image/*" style="display:none"/>
+        </div>
+      </div>
+      <div class="fg-row">
+        <div class="fg">
+          <label>Border Style</label>
+          <select id="s-border">
+            <option value="glow">Glow</option>
+            <option value="solid">Solid</option>
+            <option value="dashed">Dashed</option>
+            <option value="none">None</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>Font</label>
+          <select id="s-font">
+            <option value="'Syne',sans-serif">Syne</option>
+            <option value="'DM Sans',sans-serif">DM Sans</option>
+            <option value="'JetBrains Mono',monospace">JetBrains Mono</option>
+            <option value="Georgia,serif">Georgia</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>Card Shape</label>
+          <select id="s-shape">
+            <option value="12">Rounded</option>
+            <option value="20">Extra Round</option>
+            <option value="4">Sharp</option>
+            <option value="0">Square</option>
+          </select>
+        </div>
+      </div>
+      <div class="fg row-between">
+        <label>Animasi Kartu</label>
+        <label class="tog"><input type="checkbox" id="s-anim" checked/><span class="tslider"></span></label>
+      </div>
+      <div class="fg row-between">
+        <label>Grid Guide</label>
+        <label class="tog"><input type="checkbox" id="s-grid"/><span class="tslider"></span></label>
+      </div>
+      <div class="fg row-between">
+        <label>Connector Animasi</label>
+        <label class="tog"><input type="checkbox" id="s-connAnim" checked/><span class="tslider"></span></label>
+      </div>
+    </div>
+
+    <!-- ROLES -->
+    <div class="tab-pane" id="pane-roles">
+      <p class="hint">Kelola role/jabatan. Role ini muncul saat kamu tambah atau edit staff.</p>
+      <div id="roleList"></div>
+      <div class="add-role">
+        <input type="text" id="newRoleInput" placeholder="Nama role baru…"/>
+        <input type="color" id="newRoleColor" value="#00d4ff" title="Warna role"/>
+        <button class="btn-accent" onclick="addRole()">+ Tambah</button>
+      </div>
+    </div>
+
+    <!-- ADVANCED -->
+    <div class="tab-pane" id="pane-adv">
+      <div class="fg">
+        <label>Custom CSS (inject ke canvas)</label>
+        <textarea id="s-css" rows="7" placeholder="/* contoh: */&#10;.staff-card { border-width: 2px; }"></textarea>
+      </div>
+      <div class="fg row-between">
+        <label>Tampilkan Jumlah Staff di Header</label>
+        <label class="tog"><input type="checkbox" id="s-showCount" checked/><span class="tslider"></span></label>
+      </div>
+      <div class="fg row-between">
+        <label>Tampilkan Role Badge di Card</label>
+        <label class="tog"><input type="checkbox" id="s-showBadge" checked/><span class="tslider"></span></label>
+      </div>
+      <div class="fg row-between">
+        <label>Tampilkan Socials di Card</label>
+        <label class="tog"><input type="checkbox" id="s-showSocials" checked/><span class="tslider"></span></label>
+      </div>
+      <div class="fg">
+        <label class="danger">Zona Bahaya</label>
+        <div class="danger-zone">
+          <button class="btn-ghost sm danger" onclick="exportJSON()">📤 Export Data (JSON)</button>
+          <button class="btn-ghost sm" onclick="importJSON()">📥 Import Data (JSON)</button>
+          <input type="file" id="importFile" accept=".json" style="display:none"/>
+          <button class="btn-ghost sm danger" onclick="resetAll()">🗑️ Reset Semua Data</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-foot">
+      <button class="btn-ghost" data-close="settModal">Batal</button>
+      <button class="btn-accent" onclick="saveSett()">💾 Simpan Settings</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== STAFF MODAL ========== -->
+<div id="staffModal" class="overlay hidden">
+  <div class="modal staff-modal">
+    <div class="modal-head">
+      <h2 id="staffModalTitle">➕ Tambah Staff</h2>
+      <button class="close-btn" data-close="staffModal">✕</button>
+    </div>
+    <div class="staff-form">
+      <div class="fg-row">
+        <div class="fg flex2">
+          <label>Nama Tampilan <span class="req">*</span></label>
+          <input type="text" id="f-name" placeholder="Nama staff…"/>
+        </div>
+        <div class="fg">
+          <label>Role / Jabatan <span class="req">*</span></label>
+          <select id="f-role"></select>
+        </div>
+      </div>
+      <div class="fg">
+        <label>Username Discord</label>
+        <div class="irow">
+          <span class="iicon dc">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057c.002.022.015.043.03.056a19.9 19.9 0 0 0 5.993 3.03.077.077 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+          </span>
+          <input type="text" id="f-dc" placeholder="username atau username#0000"/>
+        </div>
+      </div>
+      <div class="fg">
+        <label>Username Roblox</label>
+        <div class="irow">
+          <span class="iicon rb">🎮</span>
+          <input type="text" id="f-rb" placeholder="Username Roblox…" id="f-rb"/>
+          <button class="btn-accent sm" id="rbLookupBtn" onclick="lookupRoblox()">🔍 Cek</button>
+        </div>
+        <div id="rbPreview" class="rb-preview hidden">
+          <div id="rbLoading" class="rb-loading hidden">
+            <div class="spinner sm"></div><span>Mengambil data Roblox…</span>
+          </div>
+          <div id="rbResult" class="rb-result hidden">
+            <img id="rbAvatar" src="" alt=""/>
+            <div>
+              <div id="rbDisplay" class="rb-dn"></div>
+              <div id="rbUser" class="rb-un"></div>
+            </div>
+            <button class="btn-ghost sm danger" onclick="clearRoblox()" style="margin-left:auto">✕</button>
+          </div>
+        </div>
+      </div>
+      <div class="fg-row">
+        <div class="fg">
+          <label>Parent / Atasan</label>
+          <select id="f-parent">
+            <option value="">— Root (tidak ada atasan) —</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>Avatar Custom (URL)</label>
+          <input type="text" id="f-avatar" placeholder="https://…"/>
+        </div>
+      </div>
+      <div class="fg">
+        <label>Catatan / Note</label>
+        <input type="text" id="f-note" placeholder="Catatan singkat tentang staff ini…"/>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-ghost" data-close="staffModal">Batal</button>
+      <button class="btn-accent" onclick="saveStaff()">💾 Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== EXPORT MODAL ========== -->
+<div id="exportModal" class="overlay hidden">
+  <div class="modal export-modal">
+    <div class="modal-head">
+      <h2>📸 Export Familia</h2>
+      <button class="close-btn" data-close="exportModal">✕</button>
+    </div>
+    <div class="exp-body">
+      <p class="hint" style="margin-bottom:14px">Pilih resolusi output:</p>
+      <div class="exp-opts">
+        <button class="exp-opt active" data-res="1080">
+          <span class="exp-label">1080p</span>
+          <span class="exp-sub">1920×1080 — Direkomendasikan</span>
+        </button>
+        <button class="exp-opt" data-res="1440">
+          <span class="exp-label">1440p</span>
+          <span class="exp-sub">2560×1440 — QHD</span>
+        </button>
+        <button class="exp-opt" data-res="4k">
+          <span class="exp-label">4K</span>
+          <span class="exp-sub">3840×2160 — Ultra HD</span>
+        </button>
+      </div>
+      <div id="expProgress" class="exp-progress hidden">
+        <div class="spinner"></div>
+        <p>Merender gambar… Harap tunggu</p>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-ghost" data-close="exportModal">Batal</button>
+      <button class="btn-accent" id="expBtn" onclick="doExport()">📥 Download PNG</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== SEARCH MODAL ========== -->
+<div id="searchModal" class="overlay hidden">
+  <div class="modal search-modal">
+    <div class="modal-head">
+      <h2>🔍 Cari Staff</h2>
+      <button class="close-btn" data-close="searchModal">✕</button>
+    </div>
+    <div style="padding:16px 22px">
+      <input type="text" id="searchInput" placeholder="Cari nama, discord, role, roblox…" style="width:100%" oninput="doSearch()"/>
+      <div id="searchResults" class="search-results"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== STATS MODAL ========== -->
+<div id="statsModal" class="overlay hidden">
+  <div class="modal stats-modal">
+    <div class="modal-head">
+      <h2>📊 Statistik Organisasi</h2>
+      <button class="close-btn" data-close="statsModal">✕</button>
+    </div>
+    <div id="statsBody" class="stats-body"></div>
+  </div>
+</div>
+
+<!-- ========== CONTEXT MENU ========== -->
+<div id="ctxMenu" class="ctx-menu hidden"></div>
+
+<!-- ========== APP SHELL ========== -->
+<div id="app">
+  <header class="topbar">
+    <div class="tb-left">
+      <div class="brand">
+        <span class="brand-icon">👥</span>
+        <span class="brand-name">Staff Familia <span class="brand-sub">Editor</span></span>
+      </div>
+    </div>
+    <div class="tb-center">
+      <span id="tbOrg" class="tb-org">— Belum ada nama organisasi —</span>
+    </div>
+    <div class="tb-right">
+      <button class="tb-btn" onclick="openModal('searchModal')">🔍 Cari</button>
+      <button class="tb-btn" onclick="openModal('statsModal');buildStats()">📊 Stats</button>
+      <button class="tb-btn" onclick="openAddStaff()">➕ Staff</button>
+      <button class="tb-btn" onclick="openSett()">⚙️ Settings</button>
+      <button class="tb-btn accent" onclick="openModal('exportModal')">📸 Export</button>
+    </div>
+  </header>
+
+  <!-- CANVAS -->
+  <div id="viewport">
+    <div id="canvasScroll">
+      <div id="canvas">
+        <div id="cvBg"></div>
+        <div id="cvGrid" class="cv-grid hidden"></div>
+        <svg id="cvSvg" xmlns="http://www.w3.org/2000/svg" style="position:absolute;inset:0;z-index:2;pointer-events:none;overflow:visible;width:100%;height:100%"></svg>
+
+        <div id="cvHeader">
+          <img id="cvLogo" src="" alt="" style="display:none"/>
+          <div id="cvOrgName" class="cv-orgname"></div>
+          <div id="cvTagline" class="cv-tagline"></div>
+          <div id="cvCount" class="cv-count"></div>
+        </div>
+
+        <div id="cvTree"></div>
+
+        <div id="cvEmpty" class="cv-empty">
+          <div class="cv-empty-icon">👥</div>
+          <div class="cv-empty-title">Organisasi lo masih kosong</div>
+          <div class="cv-empty-sub">Klik <b>➕ Staff</b> di atas untuk mulai menambahkan anggota</div>
+          <button class="btn-accent" style="margin-top:16px" onclick="openAddStaff()">➕ Tambah Staff Pertama</button>
+        </div>
+
+        <div id="cvWatermark" class="cv-wm"></div>
+        <style id="cvCustomCSS"></style>
+      </div>
+    </div>
+    <!-- Minimap / zoom info -->
+    <div class="canvas-tools">
+      <button class="ctool" onclick="zoomIn()" title="Zoom In">+</button>
+      <span id="zoomLabel" class="zoom-label">100%</span>
+      <button class="ctool" onclick="zoomOut()" title="Zoom Out">−</button>
+      <button class="ctool" onclick="zoomReset()" title="Reset Zoom">⊙</button>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
+    <script type="module" src="./script.js"></script>
+
+  </body>
+  
+</html>
