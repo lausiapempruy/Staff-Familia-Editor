@@ -1,0 +1,809 @@
+/* ═══════════════════════════════════════════════════════
+   STAFF FAMILIA EDITOR — canvas.css
+   Part 2/5 | Canvas, Cards (5 styles), Connectors,
+   Drag handles, Smart guides, Grid, Watermark
+   GitHub: balaiyasajerasi/Staff-Familia-Editor
+═══════════════════════════════════════════════════════ */
+
+/* ─────────────────────────────────────────
+   CANVAS SCROLL & WRAP
+───────────────────────────────────────── */
+#canvasScroll {
+  position: absolute;
+  inset: 0;
+  bottom: var(--statusbar-h);
+  overflow: auto;
+  cursor: default;
+  background: var(--bg);
+}
+
+#canvasScroll.panning {
+  cursor: grabbing;
+}
+
+#canvasWrap {
+  display: inline-block;
+  padding: 60px;
+  min-width: 100%;
+  min-height: 100%;
+  box-sizing: border-box;
+}
+
+/* ─────────────────────────────────────────
+   MAIN CANVAS
+───────────────────────────────────────── */
+#sfeCanvas {
+  position: relative;
+  background: #0a0f1e;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,.05),
+    0 32px 100px rgba(0,0,0,.7);
+  transform-origin: top left;
+  /* width & height set by JS based on aspect ratio */
+  min-width: 900px;
+  min-height: 500px;
+  user-select: none;
+}
+
+/* Default canvas dimensions (16:9 at 1200px wide) */
+#sfeCanvas { width: 1200px; height: 675px; }
+
+/* ─────────────────────────────────────────
+   CANVAS BACKGROUND LAYER
+───────────────────────────────────────── */
+#cvBg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  /* Default: dark mesh — overridden by JS */
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -5%, rgba(0,212,255,.07) 0%, transparent 55%),
+    radial-gradient(ellipse 60% 40% at 100% 110%, rgba(124,92,255,.07) 0%, transparent 55%),
+    linear-gradient(160deg, #07090f, #0d1220, #090e1c);
+}
+
+/* ─────────────────────────────────────────
+   GRID LAYER
+───────────────────────────────────────── */
+#cvGrid {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .2s ease;
+  background-image:
+    linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+  background-size: 24px 24px; /* updated by JS */
+}
+
+#cvGrid.visible { opacity: 1; }
+
+/* ─────────────────────────────────────────
+   SVG CONNECTOR LAYER
+───────────────────────────────────────── */
+#cvSVG {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: visible;
+  width: 100%;
+  height: 100%;
+}
+
+/* Connector path base */
+.cv-connector {
+  fill: none;
+  stroke: var(--ac);
+  stroke-width: 1.5;
+  stroke-opacity: .5;
+  transition: stroke .2s ease, stroke-opacity .2s ease;
+}
+
+.cv-connector.highlighted {
+  stroke-opacity: 1;
+  stroke-width: 2;
+}
+
+/* Connector end dot */
+.cv-conn-dot {
+  fill: var(--ac);
+  opacity: .6;
+}
+
+/* Connector draw animation */
+@keyframes drawConn {
+  from { stroke-dashoffset: var(--path-len, 500); }
+  to   { stroke-dashoffset: 0; }
+}
+.cv-connector.animating {
+  stroke-dasharray: var(--path-len, 500);
+  stroke-dashoffset: var(--path-len, 500);
+  animation: drawConn .5s ease forwards;
+}
+
+/* ─────────────────────────────────────────
+   SMART GUIDES LAYER
+───────────────────────────────────────── */
+#cvGuides {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.cv-guide {
+  position: absolute;
+  background: #ff4d6d;
+  opacity: 0;
+  transition: opacity .1s ease;
+}
+
+.cv-guide.visible { opacity: 1; }
+
+/* Horizontal guide */
+.cv-guide.h {
+  height: 1px;
+  left: 0; right: 0;
+}
+
+/* Vertical guide */
+.cv-guide.v {
+  width: 1px;
+  top: 0; bottom: 0;
+}
+
+/* ─────────────────────────────────────────
+   CANVAS HEADER (org name / logo / tagline)
+───────────────────────────────────────── */
+#cvHeader {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 48px 60px 18px;
+  gap: 7px;
+  pointer-events: none;
+}
+
+#cvLogo {
+  max-height: 72px;
+  max-width: 240px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 20px var(--ac-glow));
+  margin-bottom: 4px;
+}
+
+.cv-orgname {
+  font-size: 48px;
+  font-weight: 800;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--tx);
+  text-shadow: 0 0 48px var(--ac-glow);
+  text-align: center;
+  line-height: 1.05;
+  /* font overridden by JS based on settings */
+}
+
+.cv-tagline {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  color: var(--ac);
+  text-align: center;
+}
+
+.cv-count {
+  font-size: 11px;
+  color: var(--tx3);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+/* ─────────────────────────────────────────
+   CARDS CONTAINER
+───────────────────────────────────────── */
+#cvCards {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  /* Cards are absolutely positioned inside */
+}
+
+/* ─────────────────────────────────────────
+   BASE STAFF CARD
+   All 5 card styles inherit from this base.
+───────────────────────────────────────── */
+.sfe-card {
+  position: absolute;
+  width: 172px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 16px 14px 12px;
+  cursor: pointer;
+  /* Border-radius overridden by settings (--card-r) */
+  border-radius: var(--card-r, 14px);
+  /* Base transition for hover only — not drag */
+  transition: box-shadow .18s ease, filter .18s ease;
+  /* Animation on create */
+  animation: cardIn .3s ease both;
+  /* Prevent text selection while dragging */
+  user-select: none;
+  -webkit-user-select: none;
+  /* Transform origin center for rotate/scale */
+  transform-origin: center center;
+  /* z-index managed by JS */
+  z-index: 10;
+  /* Accessibility */
+  tabindex: 0;
+  outline: none;
+}
+
+@keyframes cardIn {
+  from { opacity: 0; transform: scale(.9) translateY(10px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* Card hover glow */
+.sfe-card:hover {
+  filter: brightness(1.05);
+  z-index: 20 !important;
+}
+
+/* Card selected state */
+.sfe-card.selected {
+  z-index: 50 !important;
+  outline: 2px solid var(--ac) !important;
+  outline-offset: 2px;
+}
+
+/* Card locked */
+.sfe-card.locked {
+  cursor: not-allowed;
+  opacity: .85;
+}
+.sfe-card.locked::after {
+  content: '🔒';
+  position: absolute;
+  top: 4px;
+  left: 6px;
+  font-size: 10px;
+  opacity: .6;
+}
+
+/* Card dragging */
+.sfe-card.dragging {
+  z-index: 999 !important;
+  cursor: grabbing !important;
+  box-shadow: 0 20px 60px rgba(0,0,0,.6) !important;
+  transition: none !important;
+  opacity: .92;
+}
+
+/* ── CARD STYLE 1: GLASS ── */
+.sfe-card[data-style="glass"] {
+  background: rgba(255,255,255,.07);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255,255,255,.14);
+  box-shadow:
+    0 8px 32px rgba(0,0,0,.3),
+    inset 0 1px 0 rgba(255,255,255,.12),
+    inset 0 -1px 0 rgba(0,0,0,.1);
+}
+.sfe-card[data-style="glass"]:hover {
+  background: rgba(255,255,255,.1);
+  border-color: rgba(255,255,255,.22);
+  box-shadow:
+    0 12px 40px rgba(0,0,0,.35),
+    inset 0 1px 0 rgba(255,255,255,.18);
+}
+
+/* ── CARD STYLE 2: SOLID ── */
+.sfe-card[data-style="solid"] {
+  background: var(--card-accent-bg, #151e30);
+  border: 2px solid var(--card-accent, #00d4ff);
+  box-shadow:
+    4px 4px 0 var(--card-accent, #00d4ff),
+    0 6px 24px rgba(0,0,0,.4);
+}
+.sfe-card[data-style="solid"]:hover {
+  transform: translate(-2px, -2px) !important;
+  box-shadow:
+    6px 6px 0 var(--card-accent, #00d4ff),
+    0 10px 32px rgba(0,0,0,.45);
+}
+
+/* ── CARD STYLE 3: NEON ── */
+.sfe-card[data-style="neon"] {
+  background: #0a0f1e;
+  border: 1px solid var(--card-accent, #00d4ff);
+  box-shadow:
+    0 0 8px var(--card-accent, #00d4ff),
+    0 0 24px rgba(0,212,255,.25),
+    0 0 48px rgba(0,212,255,.08),
+    inset 0 0 14px rgba(0,212,255,.04);
+}
+.sfe-card[data-style="neon"]:hover {
+  box-shadow:
+    0 0 12px var(--card-accent, #00d4ff),
+    0 0 36px rgba(0,212,255,.4),
+    0 0 64px rgba(0,212,255,.15),
+    inset 0 0 18px rgba(0,212,255,.06);
+}
+
+/* ── CARD STYLE 4: MINIMAL ── */
+.sfe-card[data-style="minimal"] {
+  background: var(--surf3, #19223a);
+  border: none;
+  box-shadow:
+    0 2px 8px rgba(0,0,0,.25),
+    0 4px 20px rgba(0,0,0,.3);
+}
+.sfe-card[data-style="minimal"]:hover {
+  background: var(--surf4, #1e2845);
+  box-shadow:
+    0 6px 20px rgba(0,0,0,.35),
+    0 12px 40px rgba(0,0,0,.3);
+}
+
+/* ── CARD STYLE 5: GRADIENT ── */
+.sfe-card[data-style="gradient"] {
+  background:
+    linear-gradient(var(--surf3, #19223a), var(--surf3, #19223a)) padding-box,
+    linear-gradient(135deg, var(--card-accent, #00d4ff), var(--ac2, #7c5cff)) border-box;
+  border: 1.5px solid transparent;
+  box-shadow: 0 4px 28px rgba(0,0,0,.35);
+}
+.sfe-card[data-style="gradient"]:hover {
+  background:
+    linear-gradient(var(--surf4, #1e2845), var(--surf4, #1e2845)) padding-box,
+    linear-gradient(135deg, var(--card-accent, #00d4ff), var(--ac2, #7c5cff)) border-box;
+  box-shadow: 0 8px 36px rgba(0,0,0,.4);
+}
+
+/* ─────────────────────────────────────────
+   CARD INTERNALS
+───────────────────────────────────────── */
+
+/* Avatar wrap */
+.card-av-wrap {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+}
+
+/* Avatar image */
+.card-av {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  border: 2.5px solid rgba(255,255,255,.15);
+  background: #0a0f1e;
+}
+
+/* Initials fallback */
+.card-initials {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  font-weight: 800;
+  color: #000;
+  /* background set inline via JS (gradient from role color) */
+}
+
+/* Card name */
+.card-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--tx);
+  text-align: center;
+  line-height: 1.2;
+  word-break: break-word;
+  max-width: 100%;
+}
+
+/* Role badge */
+.card-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 99px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  border: 1px solid;
+  white-space: nowrap;
+  /* color/background/border-color set inline by JS */
+}
+
+/* Socials row */
+.card-socials {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+}
+
+.card-social-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 9px;
+  color: rgba(255,255,255,.5);
+  overflow: hidden;
+}
+.card-social-row .cs-icon { flex-shrink: 0; font-size: 10px; }
+.card-social-row .cs-val {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono, monospace);
+  font-size: 8.5px;
+}
+
+/* Note */
+.card-note {
+  font-size: 9px;
+  color: rgba(255,255,255,.3);
+  text-align: center;
+  font-style: italic;
+  word-break: break-word;
+  width: 100%;
+}
+
+/* ─────────────────────────────────────────
+   CARD TRANSFORM HANDLES
+   Appear when card is selected.
+───────────────────────────────────────── */
+.card-handles {
+  position: absolute;
+  inset: -6px;
+  pointer-events: none;
+  z-index: 100;
+}
+.card-handles.hidden { display: none; }
+
+/* Scale handles (4 corners) */
+.ch-scale {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: #fff;
+  border: 2px solid var(--ac);
+  pointer-events: all;
+  box-shadow: 0 1px 4px rgba(0,0,0,.4);
+}
+.ch-scale.tl { top: 0;    left: 0;    cursor: nwse-resize; }
+.ch-scale.tr { top: 0;    right: 0;   cursor: nesw-resize; }
+.ch-scale.bl { bottom: 0; left: 0;    cursor: nesw-resize; }
+.ch-scale.br { bottom: 0; right: 0;   cursor: nwse-resize; }
+
+/* Mid-edge handles */
+.ch-scale.tm { top: 0;    left: 50%; transform: translateX(-50%); cursor: ns-resize; }
+.ch-scale.bm { bottom: 0; left: 50%; transform: translateX(-50%); cursor: ns-resize; }
+.ch-scale.ml { top: 50%;  left: 0;   transform: translateY(-50%); cursor: ew-resize; }
+.ch-scale.mr { top: 50%;  right: 0;  transform: translateY(-50%); cursor: ew-resize; }
+
+/* Rotate handle (top center, offset above) */
+.ch-rotate {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--ac);
+  border: 2px solid #fff;
+  top: -24px;
+  left: 50%;
+  transform: translateX(-50%);
+  cursor: grab;
+  pointer-events: all;
+  box-shadow: 0 2px 8px rgba(0,0,0,.4), 0 0 0 2px var(--ac-glow);
+}
+.ch-rotate:active { cursor: grabbing; }
+
+/* Rotate line connector */
+.ch-rotate-line {
+  position: absolute;
+  width: 1px;
+  background: rgba(0,212,255,.5);
+  top: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 18px;
+  pointer-events: none;
+}
+
+/* Bounding box outline */
+.ch-outline {
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid var(--ac);
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: .7;
+}
+
+/* ─────────────────────────────────────────
+   CARD INLINE ACTIONS
+   Shown on hover via CSS, not JS
+───────────────────────────────────────── */
+.card-actions {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  display: flex;
+  gap: 3px;
+  opacity: 0;
+  transition: opacity .15s ease;
+  pointer-events: none;
+}
+.sfe-card:hover .card-actions { opacity: 1; pointer-events: auto; }
+.sfe-card.dragging .card-actions { opacity: 0 !important; pointer-events: none !important; }
+
+.ca-btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  transition: .15s ease;
+  line-height: 1;
+}
+.ca-btn.ca-edit  { background: rgba(0,212,255,.2);   color: var(--ac); }
+.ca-btn.ca-del   { background: rgba(255,77,109,.2);  color: var(--red); }
+.ca-btn.ca-lock  { background: rgba(255,255,255,.1); color: var(--tx3); }
+.ca-btn:hover { filter: brightness(1.3); transform: scale(1.15); }
+
+/* ─────────────────────────────────────────
+   RUBBER-BAND SELECTION BOX
+───────────────────────────────────────── */
+#cvSelBox {
+  position: absolute;
+  border: 1.5px solid var(--ac);
+  background: rgba(0,212,255,.07);
+  border-radius: 3px;
+  pointer-events: none;
+  z-index: 200;
+}
+#cvSelBox.hidden { display: none; }
+
+/* ─────────────────────────────────────────
+   EMPTY STATE
+───────────────────────────────────────── */
+.cv-empty {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  background: transparent;
+}
+.cv-empty.hidden { display: none !important; }
+
+.cv-empty .cve-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  padding: 40px;
+}
+.cv-empty h3 {
+  font-size: 20px;
+  font-weight: 700;
+  opacity: .5;
+  color: var(--tx);
+}
+.cv-empty p {
+  font-size: 13px;
+  color: var(--tx3);
+  line-height: 1.6;
+}
+.cv-empty-btns { display: flex; gap: 10px; margin-top: 6px; }
+
+/* ─────────────────────────────────────────
+   WATERMARK
+───────────────────────────────────────── */
+.cv-watermark {
+  position: absolute;
+  bottom: 14px;
+  right: 18px;
+  font-size: 10px;
+  font-weight: 500;
+  color: rgba(255,255,255,.18);
+  letter-spacing: 1.5px;
+  font-family: var(--font-mono, monospace);
+  z-index: 8;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Light theme watermark */
+[data-theme="light"] .cv-watermark {
+  color: rgba(0,0,0,.15);
+}
+
+/* ─────────────────────────────────────────
+   CUSTOM CSS INJECTION LAYER
+───────────────────────────────────────── */
+/* #cvCustomCSS is a <style> tag injected by app */
+
+/* ─────────────────────────────────────────
+   LIGHT THEME OVERRIDES for canvas
+───────────────────────────────────────── */
+[data-theme="light"] #sfeCanvas {
+  box-shadow:
+    0 0 0 1px rgba(0,0,0,.08),
+    0 32px 100px rgba(0,0,0,.2);
+}
+
+[data-theme="light"] .cv-orgname {
+  color: #0d1117;
+  text-shadow: none;
+}
+
+[data-theme="light"] .sfe-card[data-style="glass"] {
+  background: rgba(255,255,255,.7);
+  border-color: rgba(0,0,0,.1);
+  box-shadow: 0 4px 24px rgba(0,0,0,.1), inset 0 1px 0 rgba(255,255,255,.9);
+}
+
+[data-theme="light"] .sfe-card[data-style="minimal"] {
+  background: #ffffff;
+  box-shadow: 0 2px 12px rgba(0,0,0,.08), 0 4px 24px rgba(0,0,0,.06);
+}
+
+[data-theme="light"] .sfe-card[data-style="neon"] {
+  background: #f8faff;
+}
+
+[data-theme="light"] .card-name { color: #0d1117; }
+[data-theme="light"] .card-social-row { color: rgba(0,0,0,.45); }
+[data-theme="light"] .card-note { color: rgba(0,0,0,.3); }
+
+/* ─────────────────────────────────────────
+   WARM THEME OVERRIDES for canvas
+───────────────────────────────────────── */
+[data-theme="warm"] .cv-orgname {
+  color: #f0e6d0;
+  text-shadow: 0 0 40px rgba(255,180,50,.25);
+}
+
+[data-theme="warm"] .sfe-card[data-style="glass"] {
+  background: rgba(255,220,150,.07);
+  border-color: rgba(255,220,150,.14);
+}
+
+[data-theme="warm"] .sfe-card[data-style="neon"] {
+  background: #1a1510;
+  border-color: #ffb432;
+  box-shadow:
+    0 0 8px #ffb432,
+    0 0 24px rgba(255,180,50,.25),
+    inset 0 0 14px rgba(255,180,50,.04);
+}
+
+[data-theme="warm"] .cv-watermark { color: rgba(240,230,208,.15); }
+
+/* ─────────────────────────────────────────
+   CANVAS ZOOM ANIMATION
+───────────────────────────────────────── */
+#sfeCanvas.zoom-transition {
+  transition: transform .22s ease;
+}
+
+/* ─────────────────────────────────────────
+   CONNECTOR PATH STYLES per type
+───────────────────────────────────────── */
+/* Bezier (default) — smooth curve */
+.cv-connector[data-type="bezier"] {
+  stroke-linecap: round;
+}
+
+/* Straight */
+.cv-connector[data-type="straight"] {
+  stroke-linecap: square;
+}
+
+/* Orthogonal / elbow */
+.cv-connector[data-type="ortho"] {
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+
+/* Step */
+.cv-connector[data-type="step"] {
+  stroke-linecap: butt;
+  stroke-dasharray: none;
+}
+
+/* Arrow marker on connector */
+.cv-connector[data-arrow="true"] {
+  marker-end: url(#arrowMarker);
+}
+
+/* ─────────────────────────────────────────
+   NO-ANIMATION MODE (set by JS)
+───────────────────────────────────────── */
+body.no-anim .sfe-card { animation: none !important; }
+body.no-anim .cv-connector { animation: none !important; }
+
+/* ─────────────────────────────────────────
+   CANVAS PRINT / EXPORT PREP
+   Applied by JS right before html2canvas render
+───────────────────────────────────────── */
+#sfeCanvas.exporting .card-handles { display: none !important; }
+#sfeCanvas.exporting .card-actions { display: none !important; }
+#sfeCanvas.exporting .cv-selbox    { display: none !important; }
+#sfeCanvas.exporting .cv-guides    { display: none !important; }
+#sfeCanvas.exporting #cvGrid       { display: none !important; }
+#sfeCanvas.exporting .sfe-card.selected { outline: none !important; }
+#sfeCanvas.exporting .sfe-card.dragging { opacity: 1 !important; }
+
+/* ─────────────────────────────────────────
+   CARD ROOT INDICATOR
+   Faint crown/indicator for root-level cards
+───────────────────────────────────────── */
+.sfe-card.is-root::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: calc(var(--card-r, 14px) + 3px);
+  background: linear-gradient(135deg, var(--card-accent, #00d4ff), transparent 60%);
+  opacity: .12;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* ─────────────────────────────────────────
+   CARD Z-INDEX LAYERS
+   Managed by JS, but CSS baseline here
+───────────────────────────────────────── */
+.sfe-card           { z-index: 10; }
+.sfe-card:hover     { z-index: 20; }
+.sfe-card.selected  { z-index: 50; }
+.sfe-card.dragging  { z-index: 999; }
+
+/* ─────────────────────────────────────────
+   CANVAS RESPONSIVE SCALING
+   On small devices, canvas scrolls naturally
+   (handled by #canvasScroll overflow)
+───────────────────────────────────────── */
+@media (max-width: 767px) {
+  #canvasWrap { padding: 20px; }
+  .cv-orgname { font-size: 28px; letter-spacing: 2px; }
+  .cv-tagline { font-size: 9px; letter-spacing: 3px; }
+  #cvHeader   { padding: 28px 30px 14px; }
+}
+
+@media (max-width: 1024px) and (min-width: 768px) {
+  #canvasWrap { padding: 36px; }
+  .cv-orgname { font-size: 38px; }
+}
